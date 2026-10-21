@@ -1,0 +1,18 @@
+{{/* 站点级覆盖，修复主题 partial 中 data-category 误用 utteranc.category 的问题，
+     并让评论语言可通过 params.giscus.lang 配置 */}}
+<script src="https://giscus.app/client.js"
+        data-repo="{{ .Site.Params.giscus.repo }}"
+        data-repo-id="{{ .Site.Params.giscus.repoid }}"
+        data-category="{{ .Site.Params.giscus.category }}"
+        data-category-id="{{ .Site.Params.giscus.categoryid }}"
+        data-mapping="{{ .Site.Params.giscus.mapping }}"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="{{ .Site.Params.giscus.theme }}"
+        data-lang="{{ default "en" .Site.Params.giscus.lang }}"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async>
+</script>

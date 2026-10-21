@@ -1,0 +1,74 @@
+baseURL = 'https://choimoe.github.io/blog/'
+defaultContentLanguage = 'zh-cn'
+title = "Choimoe's Blog"
+theme = 'typo'
+
+[taxonomies]
+tag = 'tags'
+
+[params]
+# Meta description
+description = "一个极简的技术博客"
+
+# Appearance settings: auto / light / dark
+theme = 'auto'
+colorPalette = 'default'
+hideHeader = false
+
+# 首页简介（支持 Markdown）
+homeIntroTitle = 'Hi!'
+homeIntroContent = """
+欢迎来到我的博客，这里记录我的所思所想。
+"""
+
+# 首页展示的文章集合
+homeCollectionTitle = '文章'
+homeCollection = 'posts'
+
+# 列表页参数
+paginationSize = 100
+listSummaries = true
+listDateFormat = '2006-01-02'
+singleDateFormat = ':date_long'
+
+# 社交图标
+[[params.social]]
+name = "github"
+url = "https://github.com/choimoe"
+
+# 主导航菜单
+[[params.menu]]
+name = "首页"
+url = "/"
+
+[[params.menu]]
+name = "文章"
+url = "/posts"
+
+[[params.menu]]
+name = "关于"
+url = "/about"
+
+# 面包屑导航
+[params.breadcrumbs]
+enabled = true
+showCurrentPage = true
+home = "首页"
+
+# Giscus 评论（基于 GitHub Discussions）
+# 前往 https://giscus.app/zh-CN 获取 repoid / categoryid 后，
+# 将 enable 改为 true 即可启用
+[params.giscus]
+enable = false
+repo = "choimoe/choimoe.github.io"
+repoid = "REPLACE_WITH_REPO_ID"
+category = "Announcements"
+categoryid = "REPLACE_WITH_CATEGORY_ID"
+mapping = "pathname"
+theme = "preferred_color_scheme"
+lang = "zh-CN"
+
+# 代码高亮
+[markup]
+[markup.highlight]
+noClasses = false
