@@ -39,10 +39,17 @@ jobs:
       - name: Build
         run: hugo --minify --source blog
 
+      # Hugo 产物本身是站点根，需放入 blog/ 子目录才能挂在 /blog 路径下
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          mv blog/public site/blog
+          printf '<!doctype html><meta http-equiv="refresh" content="0; url=/blog/">' > site/index.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./blog/public
+          path: ./site
 
   deploy:
     runs-on: ubuntu-latest
