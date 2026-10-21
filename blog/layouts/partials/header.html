@@ -1,0 +1,31 @@
+{{/* 站点级覆盖：菜单 URL 剥掉前导斜杠后用 relURL 处理，使其正确加上 /blog/ 子路径前缀。
+     注意：relURL 对带前导斜杠的路径不加前缀；本版本 strings.TrimPrefix 参数顺序为 (PREFIX, STRING) */}}
+
+<div class="header">
+
+    {{ if or (not (.Param "hideHeader")) .IsHome }}
+
+    <h1 class="header-title">
+        <a href="{{ site.BaseURL }}">{{ site.Title }}</a>
+    </h1>
+
+    <div class="header-menu">
+        {{ $currentPage := . }}
+
+        {{ with site.Params.menu }}
+        {{ range . }}
+
+        <p
+            class="small {{ if eq .name (lower $currentPage.Name) }} bold {{end}}">
+            <a href="{{ strings.TrimPrefix "/" .url | relURL }}" {{ if and (isset . "newTab") .newTab
+                }}target="_blank" rel="noopener noreferrer" {{ end }}>
+                /{{.name }}
+            </a>
+        </p>
+        {{ end }}
+        {{ end }}
+    </div>
+
+    {{ end }}
+
+</div>

@@ -49,9 +49,9 @@ url = "/posts"
 name = "关于"
 url = "/about"
 
-# 面包屑导航
+# 面包屑导航（与顶部菜单重复，已关闭）
 [params.breadcrumbs]
-enabled = true
+enabled = false
 showCurrentPage = true
 home = "首页"
 
