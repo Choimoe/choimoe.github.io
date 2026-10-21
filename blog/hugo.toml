@@ -56,14 +56,13 @@ showCurrentPage = true
 home = "首页"
 
 # Giscus 评论（基于 GitHub Discussions）
-# 前往 https://giscus.app/zh-CN 获取 repoid / categoryid 后，
-# 将 enable 改为 true 即可启用
+# 仓库设为公开并安装 giscus App 后，将 enable 改为 true 即可启用
 [params.giscus]
 enable = false
-repo = "choimoe/choimoe.github.io"
-repoid = "REPLACE_WITH_REPO_ID"
+repo = "Choimoe/choimoe.github.io"
+repoid = "R_kgDOIcjMSQ"
 category = "Announcements"
-categoryid = "REPLACE_WITH_CATEGORY_ID"
+categoryid = "DIC_kwDOIcjMSc4DJOIB"
 mapping = "pathname"
 theme = "preferred_color_scheme"
 lang = "zh-CN"
