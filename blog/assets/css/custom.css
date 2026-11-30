@@ -1,0 +1,54 @@
+.collapsible-answer {
+  margin: 1.5rem 0;
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  background: var(--code-background);
+  overflow: hidden;
+}
+
+.collapsible-answer > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  color: var(--content-primary);
+  user-select: none;
+}
+
+.collapsible-answer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-answer > summary::before {
+  content: "▸";
+  color: var(--content-secondary);
+  transition: transform 0.2s ease;
+}
+
+.collapsible-answer[open] > summary {
+  border-bottom: 1px solid var(--code-border);
+}
+
+.collapsible-answer[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.collapsible-answer > summary:focus-visible {
+  outline: 2px solid var(--content-secondary);
+  outline-offset: -2px;
+}
+
+.collapsible-answer-content {
+  padding: 0 1rem 0.25rem;
+}
+
+.collapsible-answer-content > :first-child {
+  margin-top: 0;
+}
+
+.collapsible-answer-content > :last-child {
+  margin-bottom: 1rem;
+}

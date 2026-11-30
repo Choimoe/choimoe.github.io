@@ -1,0 +1,13 @@
+{{- $summary := .Get "summary" -}}
+{{- if not $summary -}}
+  {{- $summary = .Get 0 -}}
+{{- end -}}
+{{- if not $summary -}}
+  {{- $summary = "查看答案" -}}
+{{- end -}}
+<details class="collapsible-answer">
+  <summary>{{ $summary }}</summary>
+  <div class="collapsible-answer-content">
+    {{ .Inner | safeHTML }}
+  </div>
+</details>

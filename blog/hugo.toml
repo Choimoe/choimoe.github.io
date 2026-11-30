@@ -80,6 +80,9 @@ formats = ["webp", "avif"]
 # 代码高亮
 [markup]
 
+[markup.goldmark.renderer]
+unsafe = true
+
 # 在构建时由 Hugo 内置的 KaTeX 渲染数学公式
 [markup.goldmark.extensions.passthrough]
 enable = true
