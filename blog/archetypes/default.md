@@ -2,6 +2,11 @@
 date = '{{ .Date }}'
 draft = true
 title = '{{ replace .File.ContentBaseName "-" " " | title }}'
+toc = true
+readTime = true
+tags = []
+summary = ''
+showTags = true
 +++
 
 ## 正文
