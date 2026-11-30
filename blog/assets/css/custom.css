@@ -52,3 +52,38 @@
 .collapsible-answer-content > :last-child {
   margin-bottom: 1rem;
 }
+
+.tag-index-summary {
+  color: var(--content-secondary);
+  font-family: var(--font-mono);
+  font-size: small;
+}
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+
+.tag-cloud a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--code-border);
+  border-radius: 999px;
+  background: var(--code-background);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.tag-cloud a:hover {
+  border-color: var(--content-secondary);
+}
+
+.tag-count {
+  color: var(--content-secondary);
+  font-size: 0.8em;
+}

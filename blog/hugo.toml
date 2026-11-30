@@ -50,6 +50,10 @@ name = "幻灯片"
 url = "/slides"
 
 [[params.menu]]
+name = "标签"
+url = "/标签"
+
+[[params.menu]]
 name = "关于"
 url = "/about"
 

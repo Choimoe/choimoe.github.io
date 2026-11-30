@@ -1,0 +1,25 @@
+{{ define "main" }}
+
+<div class="list-container">
+    {{ partial "breadcrumbs.html" . }}
+
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+
+    {{ $tags := site.Taxonomies.tags }}
+    {{ if $tags }}
+    <p class="tag-index-summary">共 {{ len $tags }} 个标签</p>
+
+    <div class="tag-cloud">
+        {{ range $tags.ByCount }}
+        <a href="{{ .Page.RelPermalink }}" title="{{ .Count }} 篇文章">
+            #{{ .Page.LinkTitle }}<span class="tag-count">{{ .Count }}</span>
+        </a>
+        {{ end }}
+    </div>
+    {{ else }}
+    <p>暂无标签。</p>
+    {{ end }}
+</div>
+
+{{ end }}
