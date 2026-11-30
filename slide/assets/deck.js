@@ -32,6 +32,7 @@
   let fragment = -1;
   let fragmentExplicit = false;
   let syncingHash = false;
+  let renderedHash = "";
   let overviewZoom = 1;
 
   const currentSlide = () => stacks[h]?.[v];
@@ -56,12 +57,9 @@
 
   function updateHash() {
     const hash = `#/${h + 1}/${v + 1}/${fragmentExplicit ? fragment + 1 : 0}`;
+    renderedHash = hash;
     if (window.location.hash === hash) return;
-    syncingHash = true;
     history.replaceState(null, "", hash);
-    requestAnimationFrame(() => {
-      syncingHash = false;
-    });
   }
 
   function applyFragmentState(slide) {
@@ -543,7 +541,7 @@
   });
 
   window.addEventListener("hashchange", () => {
-    if (syncingHash) return;
+    if (window.location.hash === renderedHash) return;
     const position = parseHash();
     if (!position) return;
     const nextStack = stacks[Math.max(0, Math.min(position.h, stacks.length - 1))];
