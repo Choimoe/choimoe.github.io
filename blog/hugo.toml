@@ -67,6 +67,12 @@ mapping = "pathname"
 theme = "preferred_color_scheme"
 lang = "zh-CN"
 
+# 正文图片在构建时生成 WebP 响应式版本
+[params.imageProcessing]
+widths = [480, 768, 1024, 1440, 1920]
+quality = 82
+formats = ["webp", "avif"]
+
 # 代码高亮
 [markup]
 

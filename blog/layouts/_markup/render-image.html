@@ -1,0 +1,154 @@
+{{- /*
+  Responsive image render hook.
+
+  Article images live next to index.md in a page bundle:
+    content/posts/my-post/images/example.webp
+    ![alt](images/example.webp "Caption")
+
+  Shared images live in assets/images and are referenced relative to assets:
+    ![alt](images/shared/logo.webp)
+
+  Supported tags: #small, #full, #light, #dark.
+  SVG and GIF resources are passed through unchanged; remote and absolute URLs
+  are also left untouched.
+*/ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $path := strings.TrimPrefix "./" $u.Path -}}
+{{- $isRemote := or $u.IsAbs $u.Scheme -}}
+{{- $isAbsolutePath := strings.HasPrefix $u.Path "/" -}}
+
+{{- $tags := slice -}}
+{{- with $u.Fragment -}}
+  {{- $tags = split . "#" -}}
+{{- end -}}
+{{- $classes := slice -}}
+{{- range $tags -}}
+  {{- $classes = $classes | append (printf "img-%s" .) -}}
+{{- end -}}
+{{- $class := delimit $classes " " -}}
+
+{{- $imgResource := false -}}
+{{- if and (not $isRemote) (not $isAbsolutePath) -}}
+  {{- with .Page.Resources.Get $path -}}
+    {{- $imgResource = . -}}
+  {{- end -}}
+  {{- if and (not $imgResource) .Page.Parent -}}
+    {{- with .Page.Parent.Resources.Get $path -}}
+      {{- $imgResource = . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $imgResource -}}
+    {{- with resources.Get $path -}}
+      {{- $imgResource = . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $imgResource -}}
+    {{- errorf "Image %q not found for page %q. Put it in the page bundle or assets/." $path .Page.File.Path -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $url := $u.String -}}
+{{- with $imgResource -}}
+  {{- $url = .RelPermalink -}}
+  {{- with $u.RawQuery -}}
+    {{- $url = printf "%s?%s" $url . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $subtype := "" -}}
+{{- $hasImageMeta := false -}}
+{{- with $imgResource -}}
+  {{- $subtype = .MediaType.SubType -}}
+  {{- $hasImageMeta = reflect.IsImageResourceWithMeta . -}}
+{{- end -}}
+{{- $isSvg := strings.Contains $subtype "svg" -}}
+{{- $canOptimize := and $imgResource $hasImageMeta (not $isSvg) (ne $subtype "gif") (gt $imgResource.Width 0) -}}
+
+{{- $variantOptions := slice -}}
+{{- $widths := slice 480 768 1024 1440 1920 -}}
+{{- $quality := 82 -}}
+{{- with site.Params.imageProcessing -}}
+  {{- with .widths -}}
+    {{- $widths = . -}}
+  {{- end -}}
+  {{- with .quality -}}{{- $quality = int . -}}{{- end -}}
+  {{- with .formats -}}{{- $variantOptions = . -}}{{- end -}}
+{{- end -}}
+{{- if not $variantOptions -}}
+  {{- $variantOptions = slice "webp" "avif" -}}
+{{- end -}}
+
+{{- $sizes := "(max-width: 780px) calc(100vw - 2.8em), 780px" -}}
+{{- if in $tags "full" -}}
+  {{- $sizes = "100vw" -}}
+{{- else if in $tags "small" -}}
+  {{- $sizes = "(max-width: 780px) calc(80vw - 2.24em), 624px" -}}
+{{- end -}}
+
+{{- $candidateWidths := slice -}}
+{{- $srcset := "" -}}
+{{- $fallback := false -}}
+{{- $formatSources := slice -}}
+{{- $fallbackFormat := "webp" -}}
+{{- if $canOptimize -}}
+  {{- range $widths -}}
+    {{- if and (gt . 0) (le . $imgResource.Width) (not (in $candidateWidths .)) -}}
+      {{- $candidateWidths = $candidateWidths | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not (in $candidateWidths $imgResource.Width) -}}
+    {{- $candidateWidths = $candidateWidths | append $imgResource.Width -}}
+  {{- end -}}
+  {{- $candidateWidths = sort $candidateWidths -}}
+  {{- range $format := $variantOptions -}}
+    {{- $formatSrcsetParts := slice -}}
+    {{- range $width := $candidateWidths -}}
+      {{- $variant := $imgResource.Resize (printf "%dx %s q%d" $width $format $quality) -}}
+      {{- $formatSrcsetParts = $formatSrcsetParts | append (printf "%s %dw" $variant.RelPermalink $width) -}}
+    {{- end -}}
+    {{- $formatSources = $formatSources | append (dict "type" (printf "image/%s" $format) "srcset" (delimit $formatSrcsetParts ", ")) -}}
+  {{- end -}}
+  {{- if not (in $variantOptions $fallbackFormat) -}}
+    {{- $fallbackFormat = index $variantOptions 0 -}}
+  {{- end -}}
+  {{- $largestWidth := index $candidateWidths (sub (len $candidateWidths) 1) -}}
+  {{- $fallback = $imgResource.Resize (printf "%dx %s q%d" $largestWidth $fallbackFormat $quality) -}}
+  {{- range $formatSources -}}
+    {{- if eq .type (printf "image/%s" $fallbackFormat) -}}
+      {{- $srcset = .srcset -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<figure class="{{ $class }}">
+  {{ if $canOptimize }}
+  <div class="img-container" style="--w: {{ $fallback.Width }}; --h: {{ $fallback.Height }};">
+    <picture>
+      {{- range $formatSources }}
+      <source type="{{ .type }}" srcset="{{ .srcset }}" sizes="{{ $sizes }}">
+      {{- end }}
+      <img loading="lazy" decoding="async" alt="{{ .Text }}" src="{{ $fallback.RelPermalink }}" srcset="{{ $srcset }}" sizes="{{ $sizes }}" width="{{ $fallback.Width }}" height="{{ $fallback.Height }}">
+    </picture>
+  </div>
+  {{ else if $imgResource }}
+    {{ if $isSvg }}
+  <div class="img-container">
+    <img loading="lazy" decoding="async" alt="{{ .Text }}" src="{{ $url }}">
+  </div>
+    {{ else }}
+  <div class="img-container" style="--w: {{ $imgResource.Width }}; --h: {{ $imgResource.Height }};">
+    <img loading="lazy" decoding="async" alt="{{ .Text }}" src="{{ $url }}" width="{{ $imgResource.Width }}" height="{{ $imgResource.Height }}">
+  </div>
+    {{ end }}
+  {{ else }}
+  <div class="img-container">
+    <img loading="lazy" decoding="async" alt="{{ .Text }}" src="{{ $url }}">
+  </div>
+  {{ end }}
+
+{{- with .Title }}
+  <div class="caption-container">
+    <figcaption>{{ . | markdownify }}</figcaption>
+  </div>
+{{- end }}
+</figure>

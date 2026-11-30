@@ -36,3 +36,20 @@ hugo server --buildDrafts
 $$
 \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
 $$
+
+## 图片
+
+正文图片放在文章目录的 `images/` 中，用相对路径引用。构建时会自动生成响应式 WebP 和 AVIF 版本。
+
+```md
+![图片说明](images/example.webp "图注")
+```
+
+需要小图或全宽时，在路径后加 `#small` 或 `#full`：
+
+```md
+![局部细节](images/detail.webp#small "局部细节")
+![整体流程](images/overview.webp#full "整体流程")
+```
+
+明暗主题各用一张图时，分别加 `#light` 和 `#dark`。图片路径写错会直接让构建失败，方便及早发现。
