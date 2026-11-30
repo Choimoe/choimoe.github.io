@@ -4,6 +4,8 @@
   const progress = document.getElementById("progress-bar");
   const number = document.getElementById("slide-number");
   const overview = document.getElementById("deck-overview");
+  const overviewGrid = document.getElementById("deck-overview-grid");
+  const overviewZoomLabel = document.getElementById("deck-overview-zoom");
   const help = document.getElementById("deck-help");
   const sections = [...document.querySelectorAll(".deck-sections [data-section-h]")];
   if (!slidesRoot || !stage) return;
@@ -17,12 +19,20 @@
     return [...element.children].filter((child) => child.classList.contains("slide"));
   });
   const totalSlides = stacks.reduce((total, stack) => total + stack.length, 0);
+  const overviewColumns = [];
+  const columnState = stacks.map(() => ({
+    v: 0,
+    fragment: -1,
+    fragmentExplicit: false,
+    visited: false,
+  }));
 
   let h = 0;
   let v = 0;
   let fragment = -1;
   let fragmentExplicit = false;
   let syncingHash = false;
+  let overviewZoom = 1;
 
   const currentSlide = () => stacks[h]?.[v];
   const fragmentsOf = (slide) => [...(slide?.querySelectorAll(".fragment") || [])];
@@ -59,6 +69,33 @@
       element.classList.toggle("visible", index <= fragment);
       element.classList.toggle("current-fragment", index === fragment);
     });
+  }
+
+  function saveColumnState() {
+    if (!stacks[h]) return;
+    columnState[h] = {
+      v,
+      fragment,
+      fragmentExplicit,
+      visited: true,
+    };
+  }
+
+  function restoreColumn(nextH) {
+    const targetH = Math.max(0, Math.min(nextH, stacks.length - 1));
+    const saved = columnState[targetH];
+    h = targetH;
+    v = Math.max(0, Math.min(saved.v, stacks[h].length - 1));
+    if (!saved.visited) {
+      fragment = -1;
+      fragmentExplicit = false;
+    } else {
+      fragment = Math.max(
+        -1,
+        Math.min(saved.fragment, fragmentsOf(stacks[h][v]).length - 1),
+      );
+      fragmentExplicit = saved.fragmentExplicit && fragment >= 0;
+    }
   }
 
   function render() {
@@ -102,7 +139,7 @@
 
     const slide = currentSlide();
     fitSlideContent(slide);
-    if (fragmentExplicit) applyFragmentState(slide);
+    applyFragmentState(slide);
 
     const index = slideIndex();
     progress.style.width = `${totalSlides <= 1 ? 100 : (index / (totalSlides - 1)) * 100}%`;
@@ -120,6 +157,9 @@
       const pageTitle = slide?.dataset.title;
       document.title = pageTitle ? `${pageTitle} | ${deck.title}` : deck.title;
     }
+    saveColumnState();
+    updateOverviewProgress();
+    if (!overview.hidden) layoutOverview();
     updateHash();
   }
 
@@ -156,88 +196,67 @@
   }
 
   function next() {
-    const activeSlide = currentSlide();
-    const fragments = fragmentsOf(activeSlide);
-    if (fragment >= fragments.length - 1) fragmentExplicit = false;
-    if (fragment < fragments.length - 1) {
-      fragment += 1;
-      fragmentExplicit = true;
-      render();
-      applyFragmentState(activeSlide);
-      return;
-    }
-    if (v < stacks[h].length - 1) {
-      v += 1;
-      fragment = -1;
-      fragmentExplicit = false;
-      render();
-      return;
-    }
     if (h < stacks.length - 1) {
-      h += 1;
-      v = 0;
-      fragment = -1;
-      fragmentExplicit = false;
+      saveColumnState();
+      restoreColumn(h + 1);
       render();
     }
   }
 
   function prev() {
-    if (fragment >= 0) {
-      const activeSlide = currentSlide();
-      fragment -= 1;
-      fragmentExplicit = true;
-      render();
-      applyFragmentState(activeSlide);
-      return;
-    }
-    if (v > 0) {
-      v -= 1;
-      fragment = fragmentsOf(currentSlide()).length - 1;
-      fragmentExplicit = fragment >= 0;
-      render();
-      return;
-    }
     if (h > 0) {
-      h -= 1;
-      v = stacks[h].length - 1;
-      fragment = fragmentsOf(currentSlide()).length - 1;
-      fragmentExplicit = fragment >= 0;
+      saveColumnState();
+      restoreColumn(h - 1);
       render();
     }
   }
 
-  function showPage(nextH, nextV) {
-    const next = clampPosition(nextH, nextV, -1);
-    h = next.h;
-    v = next.v;
-    fragment = fragmentsOf(stacks[h][v]).length - 1;
-    fragmentExplicit = fragment >= 0;
+  function advance() {
+    const activeSlide = currentSlide();
+    const fragments = fragmentsOf(activeSlide);
+    if (fragment < fragments.length - 1) {
+      fragment += 1;
+      fragmentExplicit = true;
+      render();
+      applyFragmentState(activeSlide);
+      saveColumnState();
+      return;
+    }
+    if (v < stacks[h].length - 1) {
+      nextPage();
+      return;
+    }
+    next();
+  }
+
+  function showPage(nextV) {
+    saveColumnState();
+    v = Math.max(0, Math.min(nextV, stacks[h].length - 1));
+    fragment = -1;
+    fragmentExplicit = false;
     render();
   }
 
   function nextPage() {
     if (v < stacks[h].length - 1) {
-      showPage(h, v + 1);
-    } else if (h < stacks.length - 1) {
-      showPage(h + 1, 0);
+      showPage(v + 1);
     }
   }
 
   function prevPage() {
     if (v > 0) {
-      showPage(h, v - 1);
-    } else if (h > 0) {
-      showPage(h - 1, stacks[h - 1].length - 1);
+      showPage(v - 1);
     }
   }
 
   function goTo(nextH, nextV, nextFragment = -1, explicitFragment = nextFragment >= 0) {
+    saveColumnState();
     const next = clampPosition(nextH, nextV, nextFragment);
     h = next.h;
     v = next.v;
     fragment = next.f;
     fragmentExplicit = explicitFragment;
+    columnState[h].visited = true;
     render();
   }
 
@@ -262,6 +281,112 @@
     if (activeSlide) fitSlideContent(activeSlide);
   }
 
+  function buildOverview() {
+    if (!overviewGrid) return;
+    overviewGrid.replaceChildren();
+    overviewColumns.length = 0;
+
+    stacks.forEach((stack, columnIndex) => {
+      const column = document.createElement("section");
+      column.className = "overview-column";
+      column.dataset.overviewH = String(columnIndex);
+
+      const thumbs = document.createElement("div");
+      thumbs.className = "overview-thumbs";
+
+      stack.forEach((slide, verticalIndex) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "overview-thumb";
+        button.dataset.gotoH = String(columnIndex);
+        button.dataset.gotoV = String(verticalIndex);
+        button.title = `${String(columnIndex + 1).padStart(2, "0")}.${String(verticalIndex + 1).padStart(2, "0")} · ${slide.dataset.title || ""}`;
+        button.setAttribute(
+          "aria-label",
+          `跳转到第 ${columnIndex + 1} 列第 ${verticalIndex + 1} 页：${slide.dataset.title || ""}`,
+        );
+
+        const canvas = document.createElement("div");
+        canvas.className = "overview-thumb-canvas";
+        const clone = slide.cloneNode(true);
+        clone.classList.remove(
+          "active",
+          "is-past",
+          "is-future",
+          "is-active-stack",
+          "is-past-stack",
+          "is-future-stack",
+        );
+        clone.classList.add("overview-slide");
+        clone.removeAttribute("aria-hidden");
+        clone.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((element) => {
+          element.removeAttribute("id");
+          element.removeAttribute("tabindex");
+        });
+        clone.querySelectorAll(".fragment").forEach((fragment, fragmentIndex) => {
+          fragment.classList.toggle("preview-first", fragmentIndex === 0);
+        });
+        canvas.append(clone);
+
+        button.append(canvas);
+        thumbs.append(button);
+      });
+
+      column.append(thumbs);
+      overviewGrid.append(column);
+      overviewColumns.push({ column, thumbs });
+    });
+    updateOverviewProgress();
+  }
+
+  function layoutOverview() {
+    if (!overviewGrid) return;
+    const columnStep = 995;
+    const rowStep = 735;
+    const baseScale = Math.min(
+      (window.innerWidth - 80) / (7 * columnStep),
+      (window.innerHeight - 80) / (7 * rowStep),
+    );
+    const scale = Math.max(0.035, Math.min(0.34, baseScale * overviewZoom));
+
+    overviewColumns.forEach(({ column, thumbs }, columnIndex) => {
+      const saved = columnState[columnIndex];
+      const vertical = columnIndex === h ? v : saved?.v || 0;
+      const offset = (columnIndex - h) * columnStep * scale;
+      column.style.left = `calc(50% + ${offset}px)`;
+      column.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      column.classList.toggle("active", columnIndex === h);
+      thumbs.style.transform = `translateY(${-vertical * rowStep}px)`;
+    });
+
+    if (overviewZoomLabel) {
+      overviewZoomLabel.textContent = `${Math.round(overviewZoom * 100)}%`;
+    }
+  }
+
+  function setOverviewZoom(nextZoom) {
+    overviewZoom = Math.max(0.35, Math.min(2.2, nextZoom));
+    layoutOverview();
+  }
+
+  function updateOverviewProgress() {
+    if (!overviewColumns.length) return;
+    overviewColumns.forEach(({ column, thumbs }, columnIndex) => {
+      const saved = columnState[columnIndex];
+      const vertical = columnIndex === h ? v : saved.v;
+      column.classList.toggle("active", columnIndex === h);
+      thumbs.querySelectorAll(".overview-thumb").forEach((button) => {
+        const buttonH = Number(button.dataset.gotoH);
+        const buttonV = Number(button.dataset.gotoV);
+        button.classList.toggle("current", buttonH === columnIndex && buttonV === vertical);
+        button.classList.toggle(
+          "active",
+          buttonH === h && buttonV === v,
+        );
+      });
+    });
+  }
+
   function toggleFullscreen() {
     if (document.fullscreenElement) {
       document.exitFullscreen?.();
@@ -272,7 +397,15 @@
 
   function showOverview(show) {
     overview.hidden = !show;
-    if (show) overview.querySelector("button")?.focus();
+    if (show) {
+      updateOverviewProgress();
+      requestAnimationFrame(() => {
+        layoutOverview();
+      });
+      overviewColumns[h]?.thumbs
+        .querySelector(".overview-thumb.current")
+        ?.focus({ preventScroll: true });
+    }
   }
 
   function showHelp(show) {
@@ -290,6 +423,15 @@
   document.querySelector("[data-close-help]")?.addEventListener("click", () => showHelp(false));
 
   overview?.addEventListener("click", (event) => {
+    const zoomButton = event.target.closest("[data-overview-zoom]");
+    if (zoomButton) {
+      const action = zoomButton.dataset.overviewZoom;
+      if (action === "in") setOverviewZoom(overviewZoom + 0.15);
+      else if (action === "out") setOverviewZoom(overviewZoom - 0.15);
+      else setOverviewZoom(1);
+      return;
+    }
+
     const button = event.target.closest("[data-goto-h]");
     if (!button) return;
     const nextH = Number(button.dataset.gotoH);
@@ -298,6 +440,50 @@
     goTo(nextH, nextV, fragmentsOf(target).length - 1, false);
     showOverview(false);
   });
+
+  let overviewWheelColumn = -1;
+  let overviewWheelAmount = 0;
+  overviewGrid?.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        setOverviewZoom(overviewZoom + (event.deltaY > 0 ? -0.1 : 0.1));
+        return;
+      }
+      const column = event.target.closest(".overview-column");
+      if (!column) return;
+      event.preventDefault();
+      const columnIndex = Number(column.dataset.overviewH);
+      if (overviewWheelColumn !== columnIndex) {
+        overviewWheelColumn = columnIndex;
+        overviewWheelAmount = 0;
+      }
+      overviewWheelAmount += event.deltaY;
+      if (Math.abs(overviewWheelAmount) < 60) return;
+      const direction = overviewWheelAmount > 0 ? 1 : -1;
+      overviewWheelAmount = 0;
+      const saved = columnState[columnIndex];
+      const currentV = columnIndex === h ? v : saved.v;
+      const nextV = Math.max(
+        0,
+        Math.min(currentV + direction, stacks[columnIndex].length - 1),
+      );
+      if (nextV === currentV) return;
+      if (columnIndex === h) {
+        goTo(h, nextV);
+      } else {
+        columnState[columnIndex] = {
+          ...saved,
+          v: nextV,
+          visited: true,
+        };
+        updateOverviewProgress();
+        layoutOverview();
+      }
+    },
+    { passive: false },
+  );
 
   sections.forEach((element) => {
     const activate = () => {
@@ -318,12 +504,15 @@
   document.addEventListener("keydown", (event) => {
     if (event.target.matches("input, textarea, select")) return;
     const key = event.key;
-    if (key === "ArrowRight" || key === " ") {
+    if (key === "ArrowRight") {
       event.preventDefault();
       next();
     } else if (key === "ArrowLeft") {
       event.preventDefault();
       prev();
+    } else if (key === " ") {
+      event.preventDefault();
+      advance();
     } else if (key === "ArrowDown" || key === "PageDown") {
       event.preventDefault();
       nextPage();
@@ -363,7 +552,10 @@
     );
   });
 
-  window.addEventListener("resize", fitStage);
+  window.addEventListener("resize", () => {
+    fitStage();
+    if (!overview.hidden) layoutOverview();
+  });
   fitStage();
 
   let touchStart = null;
@@ -417,5 +609,6 @@
     fragment = position.f;
     fragmentExplicit = initial.explicitFragment;
   }
+  buildOverview();
   render();
 })();

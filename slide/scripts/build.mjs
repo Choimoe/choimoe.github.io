@@ -391,10 +391,10 @@ ${body}
   </main>
 
   <div class="deck-controls" aria-label="幻灯片控制">
-    <button type="button" data-nav="prev" aria-label="上一页" title="上一页 (←)">‹</button>
-    <button type="button" data-nav="up" aria-label="上一张" title="上一张 (↑)">↑</button>
-    <button type="button" data-nav="down" aria-label="下一张" title="下一张 (↓)">↓</button>
-    <button type="button" data-nav="next" aria-label="下一页" title="下一页 (→)">›</button>
+    <button type="button" data-nav="prev" aria-label="上一列" title="上一列 (←)">‹</button>
+    <button type="button" data-nav="up" aria-label="同列上一页" title="同列上一页 (↑)">↑</button>
+    <button type="button" data-nav="down" aria-label="同列下一页" title="同列下一页 (↓)">↓</button>
+    <button type="button" data-nav="next" aria-label="下一列" title="下一列 (→)">›</button>
     <button type="button" data-nav="overview" aria-label="幻灯片总览" title="总览 (O)">▦</button>
     <button type="button" data-nav="fullscreen" aria-label="全屏" title="全屏 (F)">⛶</button>
   </div>
@@ -406,28 +406,22 @@ ${sectionProgress}
   <div class="deck-help" id="deck-help" hidden>
     <div class="deck-help-card">
       <h2>快捷键</h2>
-      <p><kbd>←</kbd> <kbd>→</kbd> 翻页　<kbd>↑</kbd> <kbd>↓</kbd> 上下页</p>
+      <p><kbd>←</kbd> <kbd>→</kbd> 整列切换　<kbd>↑</kbd> <kbd>↓</kbd> 同列上下页</p>
+      <p><kbd>Space</kbd> 逐项显示，显示完后进入下一页</p>
       <p><kbd>F</kbd> 全屏　<kbd>O</kbd> 总览　<kbd>?</kbd> 帮助</p>
+      <p>总览中滚动某列会平移整列，<kbd>Ctrl</kbd> + 滚轮可缩放。</p>
       <button type="button" data-close-help>关闭</button>
     </div>
   </div>
   <div class="deck-overview" id="deck-overview" hidden>
-    <div class="deck-overview-head">
-      <strong>${escapeHtml(title)}</strong>
+    <div class="deck-overview-actions">
+      <button type="button" data-overview-zoom="out" aria-label="缩小总览" title="缩小">−</button>
+      <span id="deck-overview-zoom" aria-live="polite">100%</span>
+      <button type="button" data-overview-zoom="in" aria-label="放大总览" title="放大">+</button>
+      <button type="button" data-overview-zoom="reset" aria-label="重置总览缩放" title="重置缩放">1:1</button>
       <button type="button" data-close-overview aria-label="关闭总览">×</button>
     </div>
-    <div class="deck-overview-grid">
-${slides
-  .map(
-    (slide) =>
-      `<button type="button" data-goto-h="${slide.h}" data-goto-v="${slide.v}"><span>${String(
-        slide.h + 1,
-      ).padStart(2, "0")}.${String(slide.v + 1).padStart(2, "0")}</span>${escapeHtml(
-        slide.title,
-      )}</button>`,
-  )
-  .join("\n")}
-    </div>
+    <div class="deck-overview-grid" id="deck-overview-grid"></div>
   </div>
 
   <script>window.SLIDE_DECK = ${JSON.stringify({
