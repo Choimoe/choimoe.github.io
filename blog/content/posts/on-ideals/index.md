@@ -1,6 +1,5 @@
 +++
 date = 2023-08-15
-draft = true
 title = '浅谈理想'
 toc = true
 readTime = true
