@@ -1,0 +1,5 @@
+{{- /* Render content before checking the page store so math pages can load KaTeX CSS. */ -}}
+{{- $noop := .Content -}}
+{{- if or (.Page.Store.Get "hasMath") (not .IsPage) (.Params.math) -}}
+<link rel="stylesheet" href="{{ "katex/katex.min.css" | relURL }}">
+{{- end -}}

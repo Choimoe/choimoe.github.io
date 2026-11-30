@@ -26,3 +26,13 @@ hugo server --buildDrafts
 ```
 
 推送到 `main` 分支后，GitHub Actions 会自动构建并发布。
+
+## 数学公式
+
+文章里可以直接写 LaTeX。行内公式用 `$...$`，例如 $E = mc^2$。
+
+独立公式用 `$$...$$`：
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$

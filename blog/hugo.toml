@@ -69,5 +69,14 @@ lang = "zh-CN"
 
 # 代码高亮
 [markup]
+
+# 在构建时由 Hugo 内置的 KaTeX 渲染数学公式
+[markup.goldmark.extensions.passthrough]
+enable = true
+
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['\[', '\]'], ['$$', '$$']]
+inline = [['\(', '\)'], ['$', '$']]
+
 [markup.highlight]
 noClasses = false
