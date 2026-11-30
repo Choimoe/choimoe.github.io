@@ -87,7 +87,7 @@
     h = targetH;
     v = Math.max(0, Math.min(saved.v, stacks[h].length - 1));
     if (!saved.visited) {
-      fragment = -1;
+      fragment = fragmentsOf(stacks[h][v]).length - 1;
       fragmentExplicit = false;
     } else {
       fragment = Math.max(
@@ -232,7 +232,7 @@
   function showPage(nextV) {
     saveColumnState();
     v = Math.max(0, Math.min(nextV, stacks[h].length - 1));
-    fragment = -1;
+    fragment = fragmentsOf(stacks[h][v]).length - 1;
     fragmentExplicit = false;
     render();
   }
@@ -249,13 +249,18 @@
     }
   }
 
-  function goTo(nextH, nextV, nextFragment = -1, explicitFragment = nextFragment >= 0) {
+  function goTo(nextH, nextV, nextFragment = null, explicitFragment = false) {
     saveColumnState();
-    const next = clampPosition(nextH, nextV, nextFragment);
+    const next = clampPosition(nextH, nextV, 0);
+    const fragmentCount = fragmentsOf(stacks[next.h][next.v]).length;
+    const targetFragment =
+      nextFragment === null
+        ? fragmentCount - 1
+        : Math.max(-1, Math.min(nextFragment, fragmentCount - 1));
     h = next.h;
     v = next.v;
-    fragment = next.f;
-    fragmentExplicit = explicitFragment;
+    fragment = targetFragment;
+    fragmentExplicit = explicitFragment && fragment >= 0;
     columnState[h].visited = true;
     render();
   }
