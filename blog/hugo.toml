@@ -46,6 +46,10 @@ name = "文章"
 url = "/posts"
 
 [[params.menu]]
+name = "幻灯片"
+url = "/slide/"
+
+[[params.menu]]
 name = "关于"
 url = "/about"
 

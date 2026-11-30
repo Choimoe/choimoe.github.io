@@ -1,0 +1,22 @@
+{{- $slug := .Get 0 -}}
+{{- if not $slug -}}
+  {{- errorf "slide shortcode requires a slug, e.g. {{< slide \"inversion-magic\" >}}" -}}
+{{- end -}}
+{{- $title := .Get 1 | default $slug -}}
+{{- $siteRoot := replaceRE `/blog/?$` "/" site.BaseURL -}}
+{{- $src := printf "%sslide/%s/" $siteRoot $slug -}}
+{{- .Page.Store.Set "hasSlideEmbed" true -}}
+<figure class="slide-embed" data-slide-title="{{ $title }}">
+  <div class="slide-embed-frame">
+    <iframe
+      src="{{ $src }}"
+      title="{{ $title }}"
+      loading="lazy"
+      allow="fullscreen"
+      allowfullscreen></iframe>
+  </div>
+  <figcaption>
+    <span class="slide-embed-label">幻灯片</span>
+    <a href="{{ $src }}" target="_blank" rel="noopener noreferrer">全屏打开「{{ $title }}」</a>
+  </figcaption>
+</figure>

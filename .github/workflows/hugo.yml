@@ -1,6 +1,6 @@
-# Hugo 源码在 blog/ 子目录，推送到 main 分支时自动构建并部署到 GitHub Pages
-# 站点地址：https://choimoe.github.io/blog/
-name: Deploy Hugo site to Pages
+# Hugo 和 slide 各自构建，再由 deploy 合并发布到 GitHub Pages
+# 站点地址：https://choimoe.github.io/blog/ 和 https://choimoe.github.io/slide/
+name: Deploy blog and slides to Pages
 
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-hugo:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,31 +33,85 @@ jobs:
           hugo-version: 'latest'
           extended: true
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Build
+      - name: Build Hugo
         run: hugo --minify --source blog
 
-      # Hugo 产物本身是站点根，需放入 blog/ 子目录才能挂在 /blog 路径下
-      - name: Assemble site
+      - name: Assemble Hugo artifact
         run: |
           mkdir -p site
           mv blog/public site/blog
           printf '<!doctype html><meta http-equiv="refresh" content="0; url=/blog/">' > site/index.html
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload Hugo artifact
+        uses: actions/upload-artifact@v4
         with:
+          name: hugo-site
           path: ./site
+          if-no-files-found: error
+
+  build-slides:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: slide/package-lock.json
+
+      - name: Restore slide build cache
+        uses: actions/cache@v4
+        with:
+          path: slide/public
+          key: slide-public-${{ runner.os }}-${{ hashFiles('slide/content/**', 'slide/assets/**', 'slide/scripts/**', 'slide/package.json', 'slide/package-lock.json', 'slide/build-manifest.json') }}
+          restore-keys: |
+            slide-public-${{ runner.os }}-
+
+      - name: Build slides
+        run: |
+          npm ci --prefix slide
+          npm run build --prefix slide
+
+      - name: Upload slide artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: slide-site
+          path: slide/public
+          if-no-files-found: error
 
   deploy:
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build-hugo, build-slides]
+    if: always() && needs.build-hugo.result == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Download Hugo artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: hugo-site
+          path: site
+
+      # Slide 是可选内容：构建失败时仍然发布 Hugo。
+      - name: Download slide artifact
+        if: needs.build-slides.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: slide-site
+          path: site/slide
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
