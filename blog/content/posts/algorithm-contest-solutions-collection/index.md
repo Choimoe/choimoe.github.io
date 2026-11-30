@@ -1,6 +1,5 @@
 +++
 date = '2020-11-02T19:53:00+08:00'
-draft = true
 title = '算法竞赛题解合集'
 toc = true
 readTime = true
