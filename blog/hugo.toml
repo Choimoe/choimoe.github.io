@@ -47,7 +47,7 @@ url = "/posts"
 
 [[params.menu]]
 name = "幻灯片"
-url = "/slide/"
+url = "/slides"
 
 [[params.menu]]
 name = "关于"

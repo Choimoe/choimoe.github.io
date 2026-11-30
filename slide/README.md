@@ -1,6 +1,8 @@
 # Slides
 
-一个独立的 Markdown 幻灯片构建器，不依赖 Hugo。源文件和博客并列放在 `slide/`，产物部署到站点根路径 `/slide/`。
+一个独立的 Markdown 幻灯片构建器，不依赖 Hugo。源文件和博客并列放在 `slide/`，单份产物部署到 `/slide/<slug>/`。
+
+`/slide/` 不再生成自动索引。博客的 `/幻灯片` 页面由 `blog/content/slides/_index.md` 手工维护，只有手动添加的条目会展示。
 
 ## 目录结构
 
@@ -28,6 +30,22 @@ slide/content/hello-world/index.md
 ```
 
 `slide/content/` 下每个含 `index.md` 的目录都会被自动发现，不需要在脚本里登记。
+
+`/slide/` 不生成自动索引。博客的 `/幻灯片` 页面由 `blog/content/slides/_index.md` 手工维护，例如：
+
+```toml
++++
+title = '幻灯片'
+
+[[slides]]
+title = '一份新的分享'
+date = 2026-12-01
+href = '/slide/new-talk/'
+summary = '可选的一句话介绍。'
++++
+```
+
+只有写进这个清单的条目会显示在 `/幻灯片`，直接存在于 `slide/content/` 不会自动公开到博客列表。
 
 ## 构建缓存与 MD5
 
@@ -106,14 +124,14 @@ npm run build
 python3 -m http.server 4173 --directory public
 ```
 
-打开 <http://localhost:4173/>。也可以运行 `npm run watch`，修改 Markdown 或 CSS 后自动重新构建。
+打开 <http://localhost:4173/inversion-magic/>。也可以运行 `npm run watch`，修改 Markdown 或 CSS 后自动重新构建。
 
 ## 键盘操作
 
 | 按键 | 功能 |
 | --- | --- |
 | `←` `→` | 横向翻页 / 逐项显示 |
-| `↑` `↓` | 纵向翻页 |
+| `↑` `↓` | 上/下一页（优先纵向页，没有纵向页时跨横向页） |
 | `Space` | 下一页 |
 | `Home` `End` | 第一页 / 最后一页 |
 | `F` | 全屏 |

@@ -391,8 +391,10 @@ ${body}
   </main>
 
   <div class="deck-controls" aria-label="幻灯片控制">
-    <button type="button" data-nav="prev" aria-label="上一页" title="上一页">‹</button>
-    <button type="button" data-nav="next" aria-label="下一页" title="下一页">›</button>
+    <button type="button" data-nav="prev" aria-label="上一页" title="上一页 (←)">‹</button>
+    <button type="button" data-nav="up" aria-label="上一张" title="上一张 (↑)">↑</button>
+    <button type="button" data-nav="down" aria-label="下一张" title="下一张 (↓)">↓</button>
+    <button type="button" data-nav="next" aria-label="下一页" title="下一页 (→)">›</button>
     <button type="button" data-nav="overview" aria-label="幻灯片总览" title="总览 (O)">▦</button>
     <button type="button" data-nav="fullscreen" aria-label="全屏" title="全屏 (F)">⛶</button>
   </div>
@@ -436,44 +438,6 @@ ${slides
     slides,
   })};</script>
   <script src="${assetPrefix}deck.js"></script>
-</body>
-</html>
-`;
-}
-
-function indexDocument(decks) {
-  const cards = decks
-    .map(
-      (deck) => `<a class="deck-card" href="./${deck.slug}/">
-  <span class="deck-card-kicker">${escapeHtml(deck.event || "Slides")}</span>
-  <strong>${escapeHtml(deck.title)}</strong>
-  <span>${escapeHtml(deck.subtitle || deck.description || "")}</span>
-  <small>${escapeHtml(deck.author || "")}</small>
-</a>`,
-    )
-    .join("\n");
-
-  return `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>幻灯片 | Choimoe</title>
-  <link rel="stylesheet" href="./assets/deck.css">
-</head>
-<body class="deck-index-page">
-  <main class="deck-index">
-    <header>
-      <p>Slides</p>
-      <h1>幻灯片</h1>
-      <span>Markdown 写成的技术分享。</span>
-      <a href="/blog/">返回博客 →</a>
-    </header>
-    <div class="deck-index-grid">
-${cards || '<p class="deck-empty">还没有幻灯片。</p>'}
-    </div>
-    <footer><a href="/blog/">← 返回博客</a></footer>
-  </main>
 </body>
 </html>
 `;
@@ -550,15 +514,15 @@ async function build() {
       await fs.rm(path.join(outRoot, entry.name), { recursive: true, force: true });
     }
   }
+  await fs.rm(path.join(outRoot, "index.html"), { force: true });
 
   const previousManifest = await readManifest();
   const globalMd5 = await hashGlobalInputs();
   const nextManifest = {
-    version: 2,
+    version: 3,
     globalMd5,
     decks: {},
   };
-  const indexEntries = [];
 
   for (const deck of decks) {
     const targetDir = path.join(outRoot, deck.slug);
@@ -613,19 +577,8 @@ async function build() {
       slides: slideCount,
     };
 
-    indexEntries.push({
-      slug: deck.slug,
-      title: String(deck.data.title || deck.slug),
-      subtitle: String(deck.data.subtitle || ""),
-      description: String(deck.data.description || ""),
-      author: String(deck.data.author || ""),
-      event: String(deck.data.event || ""),
-    });
   }
 
-  const indexHtml = indexDocument(indexEntries);
-  await fs.writeFile(path.join(outRoot, "index.html"), indexHtml);
-  nextManifest.indexMd5 = md5(indexHtml);
   await fs.writeFile(manifestPath, `${JSON.stringify(nextManifest, null, 2)}\n`);
   console.log(`[slide] built ${decks.length} deck(s) into ${path.relative(process.cwd(), outRoot)}`);
 }

@@ -15,15 +15,9 @@
         {{ with site.Params.menu }}
         {{ range . }}
 
-        {{- $menuURL := .url -}}
-        {{- if strings.HasPrefix .url "/slide" -}}
-          {{- $menuURL = .url -}}
-        {{- else -}}
-          {{- $menuURL = strings.TrimPrefix "/" .url | relURL -}}
-        {{- end -}}
         <p
             class="small {{ if eq .name (lower $currentPage.Name) }} bold {{end}}">
-            <a href="{{ $menuURL }}" {{ if and (isset . "newTab") .newTab
+            <a href="{{ strings.TrimPrefix "/" .url | relURL }}" {{ if and (isset . "newTab") .newTab
                 }}target="_blank" rel="noopener noreferrer" {{ end }}>
                 /{{.name }}
             </a>

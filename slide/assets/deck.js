@@ -207,6 +207,31 @@
     }
   }
 
+  function showPage(nextH, nextV) {
+    const next = clampPosition(nextH, nextV, -1);
+    h = next.h;
+    v = next.v;
+    fragment = fragmentsOf(stacks[h][v]).length - 1;
+    fragmentExplicit = fragment >= 0;
+    render();
+  }
+
+  function nextPage() {
+    if (v < stacks[h].length - 1) {
+      showPage(h, v + 1);
+    } else if (h < stacks.length - 1) {
+      showPage(h + 1, 0);
+    }
+  }
+
+  function prevPage() {
+    if (v > 0) {
+      showPage(h, v - 1);
+    } else if (h > 0) {
+      showPage(h - 1, stacks[h - 1].length - 1);
+    }
+  }
+
   function goTo(nextH, nextV, nextFragment = -1, explicitFragment = nextFragment >= 0) {
     const next = clampPosition(nextH, nextV, nextFragment);
     h = next.h;
@@ -257,6 +282,8 @@
 
   document.querySelector('[data-nav="next"]')?.addEventListener("click", next);
   document.querySelector('[data-nav="prev"]')?.addEventListener("click", prev);
+  document.querySelector('[data-nav="down"]')?.addEventListener("click", nextPage);
+  document.querySelector('[data-nav="up"]')?.addEventListener("click", prevPage);
   document.querySelector('[data-nav="fullscreen"]')?.addEventListener("click", toggleFullscreen);
   document.querySelector('[data-nav="overview"]')?.addEventListener("click", () => showOverview(true));
   document.querySelector("[data-close-overview]")?.addEventListener("click", () => showOverview(false));
@@ -291,12 +318,18 @@
   document.addEventListener("keydown", (event) => {
     if (event.target.matches("input, textarea, select")) return;
     const key = event.key;
-    if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown" || key === " ") {
+    if (key === "ArrowRight" || key === " ") {
       event.preventDefault();
       next();
-    } else if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") {
+    } else if (key === "ArrowLeft") {
       event.preventDefault();
       prev();
+    } else if (key === "ArrowDown" || key === "PageDown") {
+      event.preventDefault();
+      nextPage();
+    } else if (key === "ArrowUp" || key === "PageUp") {
+      event.preventDefault();
+      prevPage();
     } else if (key === "Home") {
       event.preventDefault();
       goTo(0, 0);
@@ -357,9 +390,9 @@
         if (dx < 0) next();
         else prev();
       } else if (dy < 0) {
-        next();
+        nextPage();
       } else {
-        prev();
+        prevPage();
       }
     },
     { passive: true },

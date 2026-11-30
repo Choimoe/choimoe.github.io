@@ -1,12 +1,11 @@
 {
-  "version": 2,
-  "globalMd5": "df452ae8e2de0c4a81ede9a06e108133",
+  "version": 3,
+  "globalMd5": "16de155213a4740f1153d5c2a5c7aa6e",
   "decks": {
     "inversion-magic": {
-      "sourceMd5": "d2c38159ed2214e3524a3cd14a1ede2b",
-      "outputMd5": "cd1bd406c3c32c886f1bd8864900ab92",
+      "sourceMd5": "6c55972640b3a25f5d8aeef4f342b31f",
+      "outputMd5": "41580bdba8936f758122d29b67fbab12",
       "slides": 67
     }
-  },
-  "indexMd5": "f8da467418e5fcc3e04ac436bd4fef17"
+  }
 }
