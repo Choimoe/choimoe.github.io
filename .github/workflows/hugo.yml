@@ -1,5 +1,6 @@
 # Hugo 和 slide 各自构建，再由 deploy 合并发布到 GitHub Pages
 # 站点地址：https://choimoe.github.io/blog/ 和 https://choimoe.github.io/slide/
+# Google 验证文件保存在 google-site-verification 分支，部署时临时取用。
 name: Deploy blog and slides to Pages
 
 on:
@@ -40,7 +41,8 @@ jobs:
         run: |
           mkdir -p site
           mv blog/public site/blog
-          cp google1b03bd30d1ed1135.html site/
+          git fetch --no-tags --depth=1 origin google-site-verification
+          git show FETCH_HEAD:google1b03bd30d1ed1135.html > site/google1b03bd30d1ed1135.html
           printf '<!doctype html><meta http-equiv="refresh" content="0; url=/blog/">' > site/index.html
 
       - name: Upload Hugo artifact
