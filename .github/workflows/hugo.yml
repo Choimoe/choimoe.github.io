@@ -40,6 +40,7 @@ jobs:
         run: |
           mkdir -p site
           mv blog/public site/blog
+          cp google1b03bd30d1ed1135.html site/
           printf '<!doctype html><meta http-equiv="refresh" content="0; url=/blog/">' > site/index.html
 
       - name: Upload Hugo artifact
