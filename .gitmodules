@@ -5,3 +5,7 @@
 	path = app/EatQingning
 	url = https://github.com/Choimoe/EatQingning.git
 	branch = main
+[submodule "app/ChuniArchTool"]
+	path = app/ChuniArchTool
+	url = https://github.com/Choimoe/ChuniArchTool.git
+	branch = main
