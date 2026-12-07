@@ -1,3 +1,7 @@
 [submodule "blog/themes/typo"]
 	path = blog/themes/typo
 	url = https://github.com/tomfran/typo
+[submodule "app/EatQingning"]
+	path = app/EatQingning
+	url = https://github.com/Choimoe/EatQingning.git
+	branch = main

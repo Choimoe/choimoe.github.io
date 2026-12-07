@@ -1,7 +1,6 @@
-# Hugo 和 slide 各自构建，再由 deploy 合并发布到 GitHub Pages
-# 站点地址：https://choimoe.github.io/blog/ 和 https://choimoe.github.io/slide/
-# Google 验证文件保存在 google-site-verification 分支，部署时临时取用。
-name: Deploy blog and slides to Pages
+# Hugo 和 slide 各自构建；app 子模块与 Hugo 产物合并后发布到 GitHub Pages
+# 站点地址：https://choimoe.github.io/blog/、/slide/，app 工具位于 /app/<name>/
+name: Deploy site to Pages
 
 on:
   push:
@@ -19,13 +18,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-hugo:
+  build-static:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           submodules: recursive
 
       - name: Setup Hugo
@@ -37,18 +35,13 @@ jobs:
       - name: Build Hugo
         run: hugo --minify --source blog
 
-      - name: Assemble Hugo artifact
-        run: |
-          mkdir -p site
-          mv blog/public site/blog
-          git fetch --no-tags --depth=1 origin google-site-verification
-          git show FETCH_HEAD:google1b03bd30d1ed1135.html > site/google1b03bd30d1ed1135.html
-          printf '<!doctype html><meta http-equiv="refresh" content="0; url=/blog/">' > site/index.html
+      - name: Assemble static site
+        run: ./scripts/assemble-site.sh site
 
-      - name: Upload Hugo artifact
+      - name: Upload static site artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hugo-site
+          name: static-site
           path: ./site
           if-no-files-found: error
 
@@ -87,8 +80,8 @@ jobs:
 
   deploy:
     runs-on: ubuntu-latest
-    needs: [build-hugo, build-slides]
-    if: always() && needs.build-hugo.result == 'success'
+    needs: [build-static, build-slides]
+    if: always() && needs.build-static.result == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -96,13 +89,13 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Download Hugo artifact
+      - name: Download static site artifact
         uses: actions/download-artifact@v4
         with:
-          name: hugo-site
+          name: static-site
           path: site
 
-      # Slide 是可选内容：构建失败时仍然发布 Hugo。
+      # Slide 是可选内容：构建失败时仍然发布博客和 app。
       - name: Download slide artifact
         if: needs.build-slides.result == 'success'
         uses: actions/download-artifact@v4
