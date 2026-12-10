@@ -1,5 +1,5 @@
 # Hugo 和 slide 各自构建；app 子模块与 Hugo 产物合并后发布到 GitHub Pages
-# 站点地址：https://choimoe.github.io/blog/、/slide/，app 工具位于 /app/<name>/
+# 站点地址：https://blog.choimoe.cn/blog/、/slide/，app 工具位于 /app/<name>/
 name: Deploy site to Pages
 
 on:
