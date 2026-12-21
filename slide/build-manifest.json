@@ -2,6 +2,11 @@
   "version": 3,
   "globalMd5": "19cecee5744af1ae1e5d92dedb43ed94",
   "decks": {
+    "demo": {
+      "sourceMd5": "65f3f0163925b9e5236e8d85a5a66a3f",
+      "outputMd5": "fe84ebac6c95aa855a57cb8a632ac168",
+      "slides": 13
+    },
     "inversion-magic": {
       "sourceMd5": "b1ca40720c44987257768292df2e831d",
       "outputMd5": "644d305ef067c35fd94ba6b32cdc35f4",

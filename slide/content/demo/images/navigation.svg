@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="230" viewBox="0 0 640 230">
+  <title>横向从封面到正文再到结尾，正文下方是补充页</title>
+  <path d="M170 56H464M320 93V141" stroke="#226c7c" stroke-width="4"/>
+  <path d="M235 56l-15-9v18zm220 0-15-9v18zM320 149l-9-15h18z" fill="#226c7c"/>
+  <g fill="#174759">
+    <rect x="20" y="20" width="150" height="72" rx="7"/>
+    <rect x="245" y="20" width="150" height="72" rx="7" fill="#087f83"/>
+    <rect x="470" y="20" width="150" height="72" rx="7"/>
+    <rect x="245" y="155" width="150" height="65" rx="7" fill="#087f83"/>
+  </g>
+  <g fill="white" font-family="sans-serif" font-size="23" text-anchor="middle">
+    <text x="95" y="64">封面</text><text x="320" y="64">正文</text>
+    <text x="545" y="64">结尾</text><text x="320" y="196">补充页</text>
+  </g>
+  <g fill="#174759" font-family="monospace" font-size="22" text-anchor="middle">
+    <text x="205" y="40">---</text><text x="430" y="40">---</text><text x="365" y="128">----</text>
+  </g>
+</svg>
