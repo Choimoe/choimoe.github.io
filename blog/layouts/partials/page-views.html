@@ -1,0 +1,3 @@
+{{- $code := .Site.Params.pageViews.code -}}
+{{- $counterEndpoint := printf "https://%s.goatcounter.com/counter" $code -}}
+<span class="single-page-views" data-page-views-endpoint="{{ $counterEndpoint }}" hidden>&nbsp; · &nbsp;<span data-page-views-count></span></span>

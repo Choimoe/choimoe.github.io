@@ -6,3 +6,8 @@
 {{- if or (.Page.Store.Get "hasMath") (not .IsPage) (.Params.math) -}}
 <link rel="stylesheet" href="{{ "katex/katex.min.css" | relURL }}">
 {{- end -}}
+{{- if and .IsPage (eq .Section "posts") .Site.Params.pageViews.enable .Site.Params.pageViews.code -}}
+{{- $code := .Site.Params.pageViews.code -}}
+<script defer src="{{ "js/page-views.js" | relURL }}"></script>
+<script defer src="https://gc.zgo.at/count.js" data-goatcounter="https://{{ $code }}.goatcounter.com/count"></script>
+{{- end -}}
