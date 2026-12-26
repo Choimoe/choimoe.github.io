@@ -1,5 +1,9 @@
 {{/* 站点级覆盖，修复主题 partial 中 data-category 误用 utteranc.category 的问题，
      并让评论语言可通过 params.giscus.lang 配置 */}}
+<div class="annotation-hint">
+  <span>选中文字即可批注</span>
+  <button type="button" class="thread-link" aria-controls="comments-panel" aria-haspopup="dialog">查看全部批注</button>
+</div>
 <div class="giscus" id="giscus-comments"></div>
 <script defer src="{{ "js/comments.js" | relURL }}"></script>
 <script id="giscus-client" src="https://giscus.app/client.js"

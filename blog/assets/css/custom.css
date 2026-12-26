@@ -88,8 +88,7 @@
   font-size: 0.8em;
 }
 
-/* 本页评论 */
-.comments-toggle,
+/* 划线批注 */
 #comments-panel form button {
   display: grid;
   place-items: center;
@@ -103,17 +102,6 @@
   font-size: 1.6rem;
 }
 
-.comments-toggle {
-  position: fixed;
-  z-index: 10;
-  right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  background: var(--background);
-  border: 1px solid var(--code-border);
-  box-shadow: 0 2px 12px #0002;
-}
-
-.comments-toggle:hover,
 #comments-panel form button:hover {
   background: var(--code-background);
 }
@@ -161,63 +149,37 @@ html:has(#comments-panel[open]) {
   margin-top: 1rem;
 }
 
-.commentable {
-  position: relative;
-}
-
-.paragraph-comment {
-  position: absolute;
-  left: 100%;
-  top: 0;
-  display: inline-grid;
-  vertical-align: middle;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  background: none;
-  border: 0;
+.annotation-hint {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
   color: var(--content-secondary);
+}
+
+#annotate {
+  position: fixed;
+  z-index: 30;
+  border: none;
+  border-radius: 0.55rem;
+  padding: 0.5rem 1rem;
+  background: var(--content-primary);
+  color: var(--background);
+  font: 500 0.9rem/1.4 var(--font-body);
+  box-shadow: 0 3px 12px #0002;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 120ms ease;
 }
 
-.paragraph-comment svg {
-  width: 1.1rem;
-  height: 1.1rem;
+.annotation-mark {
+  text-decoration: underline dashed light-dark(#947541, #d4af72) 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
 }
 
-.commentable:hover > .paragraph-comment,
-.paragraph-comment:focus-visible {
-  opacity: 1;
-}
-
-.commentable.has-comments,
-.commentable:has(> .paragraph-comment:focus-visible) {
-  background: light-dark(#fff6d9, #372f1d);
-  box-shadow: -3px 0 light-dark(#d9a33c, #e1b65a);
-}
-
-.has-comments > .paragraph-comment {
-  color: light-dark(#875606, #f0c672);
-}
-
-.paragraph-comment[data-count]::after {
-  content: attr(data-count);
-  font: 600 0.75rem/1 var(--font-body);
-}
-
-@media (max-width: 960px) {
-  .paragraph-comment {
-    position: static;
-  }
-}
-
-@media (hover: none) {
-  .paragraph-comment {
-    opacity: 1;
-  }
+.annotation-mark:hover,
+.annotation-mark.is-active {
+  background: light-dark(#fff4d6, #463717);
 }
 
 .thread-link {
