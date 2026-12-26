@@ -265,3 +265,8 @@ html:has(#comments-panel[open]) {
   overflow-wrap: anywhere;
   margin-bottom: 1rem;
 }
+
+/* The theme reset gives all sections display: block, including hidden ones. */
+#comments-panel section[hidden] {
+  display: none;
+}
