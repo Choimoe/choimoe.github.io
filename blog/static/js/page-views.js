@@ -7,8 +7,10 @@
   const path = window.location.pathname;
   if (!output || !endpoint || !path) return;
 
-  // A timestamp bypasses GoatCounter's four-hour public response cache.
-  const requestURL = `${endpoint}/${encodeURIComponent(path)}.json?t=${Date.now()}`;
+  // Use GoatCounter's documented range/style parameters. Unlike an arbitrary
+  // query string, these produce a fresh cache key instead of a four-hour-old
+  // zero for a page's first visit.
+  const requestURL = `${endpoint}/${encodeURIComponent(path)}.json?start=1970-01-01&style=${Date.now()}`;
 
   const loadCount = () =>
     fetch(requestURL, {
