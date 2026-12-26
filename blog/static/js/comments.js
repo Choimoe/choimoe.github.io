@@ -1,7 +1,7 @@
 (() => {
   const panel = document.getElementById("comments-panel");
-  const template = panel.querySelector("template");
-  const settings = template.content.querySelector("script").dataset;
+  const settings = document.getElementById("giscus-client").dataset;
+  const widget = panel.querySelector("#paragraph-widget");
   const summary = panel.querySelector("#paragraph-summary");
   const list = panel.querySelector("#paragraph-list");
   const context = panel.querySelector("#paragraph-context");
@@ -9,7 +9,7 @@
   const api = `https://api.github.com/repos/${settings.repo}/discussions`;
   const paragraphs = new Map();
   const prefix = `段落 ${page} · `;
-  let active = "";
+  let frame;
   let lastRefresh = 0;
 
   // Keep identifiers stable when unrelated paragraphs move.
@@ -82,8 +82,10 @@
     quote.textContent = source?.text || "原段落已修改或移除";
     group.append(quote);
     if (source) {
-      source.button.classList.add("has-comments");
+      source.p.classList.add("has-comments");
+      source.button.dataset.count = discussion.comments;
       source.button.title = discussion.comments + " 条评论";
+      source.button.setAttribute("aria-label", source.button.title);
       group.append(link("定位原文", () => {
         panel.close();
         for (let el = source.p.parentElement; el; el = el.parentElement) {
@@ -120,8 +122,10 @@
       }
       previews.disconnect();
       list.replaceChildren();
-      for (const { button } of paragraphs.values()) {
-        button.classList.remove("has-comments");
+      for (const { p, button } of paragraphs.values()) {
+        p.classList.remove("has-comments");
+        delete button.dataset.count;
+        button.setAttribute("aria-label", "评论此段");
         button.title = "评论此段";
       }
       const order = key => paragraphs.get(key)?.order ?? Infinity;
@@ -140,34 +144,46 @@
     summary.hidden = !!key;
     context.hidden = !key;
     context.querySelector("blockquote").textContent = source?.text || "原段落已修改或移除";
-    if (key) lastRefresh = 0;
-    else refreshSummary();
-    const term = key ? prefix + key : page;
-    const frame = panel.querySelector("iframe");
-    active = key;
-    if (frame) {
-      // Reuse the client and its resize listener, including after OAuth.
-      const url = new URL(frame.src);
-      if (url.searchParams.get("term") !== term) {
-        url.searchParams.set("term", term);
-        frame.src = url.href;
-      }
-    } else if (template.isConnected) {
-      const content = document.importNode(template.content, true);
-      const script = content.querySelector("script");
-      script.dataset.mapping = "specific";
-      script.dataset.term = term;
-      script.addEventListener("error", () => {
-        panel.querySelector(".giscus").textContent = "评论加载失败，请刷新页面后重试。";
-      });
-      script.addEventListener("load", () => {
-        // The reader may switch threads while the client is downloading.
-        if (panel.open && active !== key) openComments(active);
-      });
-      template.replaceWith(content);
+    if (!key) {
+      refreshSummary();
+      return;
     }
-    sessionStorage.setItem("comments:" + page, key);
+
+    // Share the client configuration and login, keeping the page widget intact.
+    const pageFrame = document.querySelector("#giscus-comments iframe");
+    if (!pageFrame) {
+      widget.textContent = "评论加载失败，请刷新页面后重试。";
+      return;
+    }
+    const url = new URL(pageFrame.src);
+    url.searchParams.set("term", prefix + key);
+    url.searchParams.set("origin", location.origin + location.pathname + "#paragraph-" + key);
+    url.searchParams.set("emitMetadata", "1");
+    if (frame?.src === url.href) return;
+    frame = document.createElement("iframe");
+    frame.className = "giscus-frame";
+    frame.title = "段落评论";
+    frame.allow = "clipboard-write";
+    frame.src = url.href;
+    widget.replaceChildren(frame);
   }
+
+  // Giscus's client listens to all widget resize messages on the page.
+  // Route paragraph sizes exclusively to the drawer.
+  window.addEventListener("message", event => {
+    if (!frame || event.origin !== "https://giscus.app" || event.source !== frame.contentWindow) return;
+    const data = event.data?.giscus;
+    if (data?.resizeHeight) {
+      event.stopImmediatePropagation();
+      frame.style.height = data.resizeHeight + "px";
+    }
+    if (data?.discussion) {
+      lastRefresh = 0;
+    }
+  }, true);
+
+  panel.addEventListener("close", refreshSummary);
+  refreshSummary();
 
   document.querySelectorAll('[aria-controls="comments-panel"], #paragraph-context button').forEach(button => {
     button.addEventListener("click", () => openComments());
@@ -175,7 +191,7 @@
   panel.addEventListener("click", event => {
     if (event.target === panel && event.clientX < panel.getBoundingClientRect().left) panel.close();
   });
-  if (new URLSearchParams(location.search).has("giscus")) {
-    openComments(sessionStorage.getItem("comments:" + page) || "");
-  } else if (location.hash === "#giscus-comments") openComments();
+  const target = location.hash.match(/^#paragraph-([a-z0-9]+(?:-\d+)?)$/);
+  // Read the return fragment before Giscus cleans up the OAuth URL.
+  if (target) document.addEventListener("DOMContentLoaded", () => openComments(target[1]));
 })();

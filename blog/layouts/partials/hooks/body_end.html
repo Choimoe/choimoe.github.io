@@ -1,5 +1,8 @@
 {{- if and (or .IsHome .IsPage) .Site.Params.giscus.enable (not .Params.disableComment) }}
-<button type="button" class="comments-toggle" aria-controls="comments-panel" aria-haspopup="dialog" aria-label="本页评论" title="本页评论">
+{{ if .IsHome }}
+<div class="content">{{ partial "comments.html" . }}</div>
+{{ end }}
+<button type="button" class="comments-toggle" aria-controls="comments-panel" aria-haspopup="dialog" aria-label="段落评论" title="段落评论">
   <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 4V7a3 3 0 0 1 3-3Z"/>
     <path d="M8 9h8M8 13h5"/>
@@ -7,22 +10,18 @@
 </button>
 <dialog id="comments-panel" aria-labelledby="comments-title">
   <form method="dialog">
-    <strong id="comments-title">本页评论</strong>
+    <strong id="comments-title">段落评论</strong>
     <button type="submit" aria-label="关闭评论" autofocus>×</button>
   </form>
   <div class="comments-body">
     <section id="paragraph-summary" hidden>
-      <strong>段落评论</strong>
       <div id="paragraph-list" aria-live="polite"></div>
-      <strong>整页评论</strong>
     </section>
     <section id="paragraph-context" hidden>
-      <button type="button" class="thread-link">← 所有评论</button>
+      <button type="button" class="thread-link">← 全部段落评论</button>
       <blockquote></blockquote>
+      <div id="paragraph-widget"></div>
     </section>
-    <div class="giscus" role="status">正在加载评论…</div>
-    <template>{{ partial "comments.html" . }}</template>
   </div>
 </dialog>
-<script defer src="{{ "js/comments.js" | relURL }}"></script>
 {{- end }}

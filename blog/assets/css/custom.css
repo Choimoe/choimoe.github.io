@@ -118,18 +118,6 @@
   background: var(--code-background);
 }
 
-.comments-link {
-  margin-top: 2rem;
-  background: none;
-  color: inherit;
-  font: inherit;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
 html:has(#comments-panel[open]) {
   overflow: hidden;
 }
@@ -169,8 +157,8 @@ html:has(#comments-panel[open]) {
   flex: 1;
 }
 
-.comments-body .giscus {
-  margin: 0;
+#paragraph-widget {
+  margin-top: 1rem;
 }
 
 .commentable {
@@ -191,7 +179,8 @@ html:has(#comments-panel[open]) {
   border: 0;
   color: var(--content-secondary);
   cursor: pointer;
-  opacity: 0.4;
+  opacity: 0;
+  transition: opacity 120ms ease;
 }
 
 .paragraph-comment svg {
@@ -200,18 +189,33 @@ html:has(#comments-panel[open]) {
 }
 
 .commentable:hover > .paragraph-comment,
-.paragraph-comment:focus-visible,
-.paragraph-comment.has-comments {
+.paragraph-comment:focus-visible {
   opacity: 1;
 }
 
+.commentable.has-comments,
 .commentable:has(> .paragraph-comment:focus-visible) {
-  background: var(--code-background);
+  background: light-dark(#fff6d9, #372f1d);
+  box-shadow: -3px 0 light-dark(#d9a33c, #e1b65a);
 }
 
-@media (max-width: 960px), (hover: none) {
+.has-comments > .paragraph-comment {
+  color: light-dark(#875606, #f0c672);
+}
+
+.paragraph-comment[data-count]::after {
+  content: attr(data-count);
+  font: 600 0.75rem/1 var(--font-body);
+}
+
+@media (max-width: 960px) {
   .paragraph-comment {
     position: static;
+  }
+}
+
+@media (hover: none) {
+  .paragraph-comment {
     opacity: 1;
   }
 }

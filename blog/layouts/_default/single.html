@@ -84,7 +84,7 @@
 
   {{- if and .Site.Params.giscus.enable (not .Params.disableComment) }}
     <div class="single-comments">
-      <button type="button" class="comments-link" aria-controls="comments-panel" aria-haspopup="dialog">查看或发表评论</button>
+      {{ partial "comments.html" . }}
     </div>
   {{- end }}
 
