@@ -7,12 +7,14 @@
   const path = window.location.pathname;
   if (!output || !endpoint || !path) return;
 
-  const requestURL = `${endpoint}/${encodeURIComponent(path)}.json`;
+  // A timestamp bypasses GoatCounter's four-hour public response cache.
+  const requestURL = `${endpoint}/${encodeURIComponent(path)}.json?t=${Date.now()}`;
 
-  fetch(requestURL, {
-    cache: "no-store",
-    headers: { Accept: "application/json" },
-  })
+  const loadCount = () =>
+    fetch(requestURL, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    })
     .then((response) => {
       if (!response.ok) throw new Error(`Page-view request failed: ${response.status}`);
       return response.json();
@@ -28,4 +30,9 @@
     .catch(() => {
       // Keep the counter hidden when GoatCounter is unavailable.
     });
+
+  // Let the page-view beacon run first so a brand-new article can show its
+  // initial count on the first visit.
+  if (document.readyState === "complete") setTimeout(loadCount, 300);
+  else window.addEventListener("load", () => setTimeout(loadCount, 300), { once: true });
 })();

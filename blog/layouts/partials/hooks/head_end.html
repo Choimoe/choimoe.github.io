@@ -9,5 +9,5 @@
 {{- if and .IsPage (eq .Section "posts") .Site.Params.pageViews.enable .Site.Params.pageViews.code -}}
 {{- $code := .Site.Params.pageViews.code -}}
 <script defer src="{{ "js/page-views.js" | relURL }}"></script>
-<script defer src="https://gc.zgo.at/count.js" data-goatcounter="https://{{ $code }}.goatcounter.com/count"></script>
+<script defer src="{{ "js/goatcounter-count.v5.js" | relURL }}" data-goatcounter="https://{{ $code }}.goatcounter.com/count"></script>
 {{- end -}}
