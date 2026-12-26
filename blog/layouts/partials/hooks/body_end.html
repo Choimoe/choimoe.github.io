@@ -1,6 +1,6 @@
 {{- if and (or .IsHome .IsPage) .Site.Params.giscus.enable (not .Params.disableComment) }}
 {{ if .IsHome }}
-<div class="content">{{ partial "comments.html" . }}</div>
+{{ partial "comments.html" . }}
 {{ end }}
 <button type="button" id="annotate" aria-haspopup="dialog" hidden>批注</button>
 <dialog id="comments-panel" aria-labelledby="comments-title">

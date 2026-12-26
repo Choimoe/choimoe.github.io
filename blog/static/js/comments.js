@@ -1,6 +1,7 @@
 (() => {
   const panel = document.getElementById("comments-panel");
-  const settings = document.getElementById("giscus-client").dataset;
+  const template = document.getElementById("annotation-client");
+  const settings = (template?.content || document).querySelector("#giscus-client").dataset;
   const widget = panel.querySelector("#paragraph-widget");
   const summary = panel.querySelector("#paragraph-summary");
   const list = panel.querySelector("#paragraph-list");
@@ -247,7 +248,8 @@
       const order = key => sources.get(key)?.order ?? Infinity;
       [...threads].sort(([a], [b]) => order(a) - order(b)).forEach(renderThread);
       underline([...sources].filter(([, source]) => source));
-      document.querySelector(".annotation-hint button").textContent = threads.size
+      const hint = document.querySelector(".annotation-hint button");
+      if (hint) hint.textContent = threads.size
         ? `查看全部批注（${threads.size}）` : "查看全部批注";
       if (!threads.size) list.textContent = "暂无批注，选中正文中的文字即可添加。";
     } catch {
@@ -273,17 +275,47 @@
       return;
     }
 
-    // Share the client configuration and login, keeping the page widget intact.
-    const pageFrame = document.querySelector("#giscus-comments iframe");
+    const term = (key.includes("_") ? prefix : legacyPrefix) + key;
+    // Home has no page discussion. Bootstrap Giscus directly into the first annotation.
+    if (template && !frame) {
+      const pending = widget.querySelector("script");
+      if (pending) {
+        pending.dataset.term = term;
+        widget.querySelector(".giscus").id = "paragraph-" + key;
+        return;
+      }
+      const client = document.importNode(template.content, true).querySelector("script");
+      client.dataset.mapping = "specific";
+      client.dataset.emitMetadata = "1";
+      const mount = document.createElement("div");
+      mount.className = "giscus";
+      mount.textContent = "正在加载批注…";
+      widget.replaceChildren(mount);
+      client.onload = () => {
+        frame = mount.querySelector("iframe");
+        if (frame) frame.title = "批注";
+      };
+      client.onerror = () => { widget.textContent = "批注加载失败，请稍后重试。"; };
+      client.dataset.term = term;
+      mount.id = "paragraph-" + key;
+      widget.append(client);
+      return;
+    }
+
+    const pageFrame = template ? frame : document.querySelector("#giscus-comments iframe");
     if (!pageFrame) {
       widget.textContent = "评论加载失败，请刷新页面后重试。";
       return;
     }
     const url = new URL(pageFrame.src);
-    url.searchParams.set("term", (key.includes("_") ? prefix : legacyPrefix) + key);
+    url.searchParams.set("term", term);
     if (source) url.searchParams.set("description", source.text.slice(0, 240));
     url.searchParams.set("origin", location.origin + location.pathname + "#paragraph-" + key);
     url.searchParams.set("emitMetadata", "1");
+    if (template) {
+      if (new URL(frame.src).searchParams.get("term") !== term) frame.src = url.href;
+      return;
+    }
     if (frame?.src === url.href) return;
     frame = document.createElement("iframe");
     frame.className = "giscus-frame";
