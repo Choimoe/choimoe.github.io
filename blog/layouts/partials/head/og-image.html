@@ -1,7 +1,7 @@
 {{- with .Resources.GetMatch "images/cover.{webp,png,jpg,jpeg,avif}" -}}
-  {{- .RelPermalink -}}
+  {{- .Permalink -}}
 {{- else -}}
   {{- with resources.GetMatch "images/og-image.{webp,png,jpg}" -}}
-    {{- .RelPermalink -}}
+    {{- .Permalink -}}
   {{- end -}}
 {{- end -}}
